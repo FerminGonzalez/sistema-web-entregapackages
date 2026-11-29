@@ -1,0 +1,23 @@
+# ===== Secretos y configuración local =====
+.env
+*.env
+!.env.example
+
+# ===== Binarios / archivos grandes (no se versionan) =====
+*.zip
+*.docx
+*.doc
+*.mp4
+
+# ===== Copias redundantes y otros talleres (no son de este proyecto) =====
+sistema-web-entregapackages-main/
+codigo_completo.txt
+TALLER_CONSULTA/
+TALLER_SEGURIDAD_bd/
+TALLE_NAVICAD/
+Semestral lineamientos.doc
+
+# ===== Editor / SO =====
+Thumbs.db
+.DS_Store
+*.log

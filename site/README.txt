@@ -12,12 +12,15 @@ Además está el video tutorial:
 
 ## Arranque rápido (servidor integrado de PHP)
 
-1. Asegúrate de que los scripts SQL ya se aplicaron:
+1. Configura las credenciales de base de datos:
+       cp site/.env.example site/.env
+       # Edita site/.env con tus credenciales reales
+2. Asegúrate de que los scripts SQL ya se aplicaron:
        mysql -h 127.0.0.1 -u root -D EntregaPaquetes < db_schema_web.sql
        mysql -h 127.0.0.1 -u root -D EntregaPaquetes < setup_users.sql
-2. Arranca el servidor web (desde la carpeta raíz del proyecto):
+3. Arranca el servidor web (desde la carpeta raíz del proyecto):
        C:\php83\php.exe -S 127.0.0.1:8080 -t site
-3. Abre: http://127.0.0.1:8080/login.php
+4. Abre: http://127.0.0.1:8080/login.php
 
 Cuentas de demostración:
 - admin       / Adm1n$EntregaWeb2026
@@ -25,7 +28,7 @@ Cuentas de demostración:
 
 Credenciales: la base de datos es la existente EntregaPaquetes
 (MySQL 8.4). El sitio se conecta desde 127.0.0.1 (bind-address restringido
-a loopback; el acceso remoto aún se demuestra en el taller con el control 7).
+a loopback; el acceso remoto aún se demuesta en el taller con el control 7).
 
 ## Ejecutar con Apache (configuración .htaccess)
 
@@ -51,12 +54,14 @@ site/
   login.php           Formulario de login
   login_post.php      Autenticación (bcrypt, lockout, session fixation, CSRF)
   logout.php          Cerrar sesión
-  mantenimiento.php   Listado de Camióner
-  insertar.php        Insertar camióner
-  modificar.php       Modificar camióner
-  eliminar.php        Eliminar camióner
+  mantenimiento.php   Listado de Camionero
+  insertar.php        Insertar camionero
+  modificar.php       Modificar camionero
+  eliminar.php        Eliminar camionero
   index.php           Página de inicio
-  assets/css/style.css
+  assets/css/style.css    Estilos modernos y responsivos
+  .env.example                Plantilla de configuración
+  session_config.php      Configuración de sesión segura
   .htaccess           Hardening para Apache
 ```
 
@@ -87,13 +92,27 @@ site/
 16. Detalle de errores: mensajes genéricos; errores en error_log.
 17. HTTPS/HSTS: para producción se asume TLS (documentado en manual).
 
-## Nota sobre medidas de la base de datos del taller
+## Configuración de base de datos
 
-Las medidas estudiadas en el taller de seguridad de la base de datos
-(control 6: limpieza de cuentas con ALL PRIVILEGES + REVOKE, control 10:
-FAILED_LOGIN_ATTEMPTS/PASSWORD_LOCK_TIME, prepared statements, etc.) se
-aplican en el proyecto, pero no cuentan como medidas de seguridad web:
-las medidas web listadas arriba son las que se detallan en el manual.
+Las credenciales de base de datos se configuran mediante variables de entorno:
+
+- **DB_HOST**: Host de la base de datos (default: 127.0.0.1)
+- **DB_PORT**: Puerto MySQL (default: 3306)
+- **DB_NAME**: Nombre de la base de datos (default: EntregaPaquetes)
+- **DB_USER**: Usuario de base de datos
+- **DB_PASS**: Contraseña de base de datos
+
+Copia `.env.example` a `.env` y completa los valores reales antes de usar el sistema.
+
+## Mejoras visuales implementadas
+
+- Diseño moderno con gradiente de fondo
+- Tarjetas con sombra y bordes redondeados
+- sistema de colores profesional (azul primary)
+- Botones con transiciones suaves
+- Tablas con efecto hover
+- Diseño responsive para móviles
+- Iconos y elementos visuales coherentes
 
 ## Generación del video (if you want to reproduce)
 

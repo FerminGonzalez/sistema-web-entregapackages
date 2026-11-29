@@ -118,6 +118,7 @@ function requerir_autenticado() {
         header('Location: login.php');
         exit;
     }
+    rotar_sesion_periodica();
 }
 
 function sesion_expirada() {
@@ -125,9 +126,13 @@ function sesion_expirada() {
         // Sin sesión iniciada: no está expirada, es un visitante normal.
         return false;
     }
-    $inicio = (int)($_SESSION['inicio'] ?? 0);
-    // Se expira la sesión tras 25 minutos de inactividad
-    return ($inicio > 0) && ((time() - $inicio) > 1500);
+    $ultima = (int)($_SESSION['_ultima_act'] ?? 0);
+    // Se expira la sesión tras 25 minutos de inactividad (no desde el login)
+    if ($ultima > 0 && (time() - $ultima) > 1500) {
+        return true;
+    }
+    $_SESSION['_ultima_act'] = time();
+    return false;
 }
 
 function requerir_rol_valido() {
@@ -136,5 +141,79 @@ function requerir_rol_valido() {
         session_destroy();
         header('Location: login.php');
         exit;
+    }
+    rotar_sesion_periodica();
+}
+
+// ---------------------------------------------------------------------------
+// Rate limiting por IP (tabla intentos_ip)
+// ---------------------------------------------------------------------------
+function ip_esta_bloqueada($pdo) {
+    try {
+        $stmt = $pdo->prepare('SELECT bloqueado_hasta FROM intentos_ip WHERE ip = ?');
+        $stmt->execute([ip_cliente()]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row && !empty($row['bloqueado_hasta'])) {
+            $bloqueado_hasta = new DateTime($row['bloqueado_hasta']);
+            if ($bloqueado_hasta > new DateTime()) {
+                return true;
+            }
+        }
+        return false;
+    } catch (Exception $e) {
+        error_log('[EntregaWeb] ip_esta_bloqueada fallo: ' . $e->getMessage());
+        return false; // fail open: no romper el login si la tabla falla
+    }
+}
+
+function registrar_intento_fallido_ip($pdo) {
+    try {
+        $stmt = $pdo->prepare("
+            INSERT INTO intentos_ip (ip, intentos, bloqueado_hasta, creado_at, updated_at)
+            VALUES (?, 1, NULL, NOW(), NOW())
+            ON DUPLICATE KEY UPDATE intentos = intentos + 1, updated_at = NOW()
+        ");
+        $stmt->execute([ip_cliente()]);
+
+        $stmt = $pdo->prepare('SELECT intentos FROM intentos_ip WHERE ip = ?');
+        $stmt->execute([ip_cliente()]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row && (int)$row['intentos'] >= 10) {
+            $stmt = $pdo->prepare("
+                UPDATE intentos_ip
+                SET intentos = 0, bloqueado_hasta = DATE_ADD(NOW(), INTERVAL 10 MINUTE), updated_at = NOW()
+                WHERE ip = ?
+            ");
+            $stmt->execute([ip_cliente()]);
+        }
+    } catch (Exception $e) {
+        error_log('[EntregaWeb] registrar_intento_fallido_ip fallo: ' . $e->getMessage());
+    }
+}
+
+function resetear_intentos_ip($pdo) {
+    try {
+        $stmt = $pdo->prepare("
+            UPDATE intentos_ip
+            SET intentos = 0, bloqueado_hasta = NULL, updated_at = NOW()
+            WHERE ip = ?
+        ");
+        $stmt->execute([ip_cliente()]);
+    } catch (Exception $e) {
+        error_log('[EntregaWeb] resetear_intentos_ip fallo: ' . $e->getMessage());
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Rotación periódica de ID de sesión
+// ---------------------------------------------------------------------------
+function rotar_sesion_periodica() {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return;
+    }
+    $ultima_rotacion = (int)($_SESSION['_rotacion'] ?? 0);
+    if ((time() - $ultima_rotacion) > 900) { // 15 minutos
+        session_regenerate_id(true);
+        $_SESSION['_rotacion'] = time();
     }
 }
