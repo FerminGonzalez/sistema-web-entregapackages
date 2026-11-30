@@ -6,7 +6,8 @@ Módulos: Módulo de Login + Módulo de Mantenimiento (Camionero) con medidas de
 
 ## ✨ Extras implementados (mejoras adicionales)
 
-Documentación completa en [docs/ESTADO_ACTUAL.md](docs/ESTADO_ACTUAL.md) y
+Documentación completa en [docs/MANUAL_DE_PROGRAMACION.md](docs/MANUAL_DE_PROGRAMACION.md)
+(el manual paso a paso), [docs/ESTADO_ACTUAL.md](docs/ESTADO_ACTUAL.md) y
 [docs/EXTRAS.md](docs/EXTRAS.md).
 
 - 🔎 Vista de auditoría de seguridad (solo admin)
@@ -218,7 +219,8 @@ echo "DB_PASS=Root$Entrega2026" >> site/.env
 
 ## 📖 Recursos Adicionales
 
-- **Manual completo:** `Manual_de_Programación.docx`
+- **Manual de programación (paso a paso):** [`docs/MANUAL_DE_PROGRAMACION.md`](docs/MANUAL_DE_PROGRAMACION.md)
+- **Manual original (Word):** `Manual_de_Programación.docx`
 - **Video tutorial:** `video/tutorial_sitio_entregapackages.mp4`
 - **Bitácora de seguridad:** Consultar tabla `seguridad_log`
 
