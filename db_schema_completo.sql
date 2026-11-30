@@ -6,11 +6,11 @@
 -- camionero y provincia (las dos últimas faltaban en db_schema_web.sql).
 -- =====================================================================
 
-CREATE DATABASE IF NOT EXISTS EntregaPaquetes
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
+-- CREATE DATABASE IF NOT EXISTS EntregaPaquetes
+--  CHARACTER SET utf8mb4
+--  COLLATE utf8mb4_unicode_ci;
 
-USE EntregaPaquetes;
+-- USE EntregaPaquetes; 
 
 -- ---------------------------------------------------------------------
 -- Cuentas de acceso al sitio (bcrypt)
